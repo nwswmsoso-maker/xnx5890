@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محطة الهندسة الصوتية الاحترافية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.0/lame.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #141821;
+            --bg-panel: #1a1f2e;
+            --accent-red: #ff2e5f;
+            --accent-cyan: #00f0ff;
+            --accent-gold: #ffd700;
+            --text-primary: #e8eaed;
+            --text-secondary: #8b92a8;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 46, 95, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(0, 240, 255, 0.05) 0%, transparent 50%);
+        }
+
+        .studio-container {
+            width: 95%;
+            max-width: 1400px;
+            padding: 40px;
+        }
+
+        .studio-header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .studio-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(0, 240, 255, 0.3)); }
+            50% { filter: drop-shadow(0 0 40px rgba(255, 46, 95, 0.5)); }
+        }
+
+        .studio-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .main-panel {
+            background: var(--bg-panel);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-red), var(--accent-cyan), var(--accent-red));
+            opacity: 0.6;
+        }
+
+        .visualizer-section {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .visualizer-container {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visualizer-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(0deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+        }
+
+        #visualizer {
+            width: 100%;
+            height: 250px;
+            display: block;
+            position: relative;
+            z-index: 1;
+        }
+
+        .frequency-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding: 0 10px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            direction: ltr;
+            text-align: left;
+        }
+
+        .waveform-container {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            margin-top: 20px;
+            min-height: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #waveform {
+            width: 100%;
+            height: 150px;
+            display: block;
+        }
+
+        .waveform-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding: 0 10px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            direction: ltr;
+            text-align: left;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .control-panel {
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .control-label {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-cyan);
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-record {
+            background: linear-gradient(135deg, var(--accent-red), #d91d4d);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 46, 95, 0.4);
+        }
+
+        .btn-record:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(255, 46, 95, 0.6);
+        }
+
+        .btn-record.recording {
+            animation: recordPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes recordPulse {
+            0%, 100% { box-shadow: 0 4px 15px rgba(255, 46, 95, 0.4); }
+            50% { box-shadow: 0 4px 30px rgba(255, 46, 95, 0.8), 0 0 40px rgba(255, 46, 95, 0.4); }
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #4a5568, #2d3748);
+            color: white;
+        }
+
+        .btn-stop:hover {
+            background: linear-gradient(135deg, #5a6578, #3d4758);
+        }
+
+        .btn-play {
+            background: linear-gradient(135deg, var(--accent-cyan), #00b8d4);
+            color: var(--bg-primary);
+            box-shadow: 0 4px 15px rgba(0, 240, 255, 0.4);
+        }
+
+        .btn-play:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0, 240, 255, 0.6);
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, var(--accent-gold), #ffb700);
+            color: var(--bg-primary);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(255, 215, 0, 0.6);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .metrics-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .metric {
+            background: rgba(0, 240, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-cyan);
+        }
+
+        .metric-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            direction: ltr;
+            text-align: left;
+        }
+
+        .vu-meter {
+            margin-top: 15px;
+        }
+
+        .vu-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            direction: ltr;
+        }
+
+        .vu-bar {
+            height: 8px;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .vu-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #ffff00, #ff0000);
+            width: 0%;
+            transition: width 0.1s ease;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(0, 240, 255, 0.1);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .status-dot.recording {
+            background: var(--accent-red);
+            animation: recordingPulse 0.8s ease-in-out infinite;
+        }
+
+        @keyframes recordingPulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255, 46, 95, 0.7); }
+            50% { opacity: 1; box-shadow: 0 0 0 8px rgba(255, 46, 95, 0); }
+        }
+
+        .quality-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.1));
+            border: 1px solid var(--accent-gold);
+            border-radius: 6px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--accent-gold);
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .studio-container {
+                padding: 20px;
+            }
+
+            .main-panel {
+                padding: 25px;
+            }
+
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="studio-container">
+        <div class="studio-header">
+            <h1 class="studio-title">محطة الهندسة الصوتية</h1>
+            <p class="studio-subtitle">تسجيل ستيريو احترافي - 48kHz/24bit - MP3 High Quality</p>
+        </div>
+
+        <div class="main-panel">
+            <div class="visualizer-section">
+                <span class="control-label">📊 محلل الطيف الترددي - Spectrum Analyzer</span>
+                <div class="visualizer-container">
+                    <div class="visualizer-grid"></div>
+                    <canvas id="visualizer"></canvas>
+                    <div class="frequency-labels">
+                        <span>20Hz</span>
+                        <span>100Hz</span>
+                        <span>500Hz</span>
+                        <span>1kHz</span>
+                        <span>5kHz</span>
+                        <span>10kHz</span>
+                        <span>20kHz</span>
+                    </div>
+                </div>
+                
+                <div class="quality-badge">
+                    ✨ Studio-Grade • Stereo • No Processing
+                </div>
+            </div>
+
+            <div class="waveform-container">
+                <span class="control-label">🎵 شكل الموجة الصوتية - Stereo Waveform</span>
+                <canvas id="waveform"></canvas>
+                <div class="waveform-info">
+                    <span id="waveformDuration">00:00</span>
+                    <span id="waveformSamples">0 samples</span>
+                </div>
+            </div>
+
+            <div class="controls-grid">
+                <div class="control-panel">
+                    <span class="control-label">🎙️ التحكم بالتسجيل</span>
+                    <div class="button-group">
+                        <button class="btn btn-record" id="recordBtn">
+                            ● تسجيل
+                        </button>
+                        <button class="btn btn-stop" id="stopBtn" disabled>
+                            ■ إيقاف
+                        </button>
+                    </div>
+                    <div class="vu-meter">
+                        <div class="vu-label">
+                            <span>-60dB</span>
+                            <span>-12dB</span>
+                            <span>0dB</span>
+                        </div>
+                        <div class="vu-bar">
+                            <div class="vu-fill" id="vuMeter"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <span class="control-label">▶️ التشغيل والحفظ</span>
+                    <div class="button-group">
+                        <button class="btn btn-play" id="playBtn" disabled>
+                            ▶ تشغيل
+                        </button>
+                    </div>
+                    <div class="button-group" style="margin-top: 10px;">
+                        <button class="btn btn-download" id="downloadWavBtn" disabled>
+                            ⬇ WAV
+                        </button>
+                        <button class="btn btn-download" id="downloadMp3Btn" disabled>
+                            ⬇ MP3
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <span class="control-label">📈 معلومات التسجيل</span>
+                    <div class="metrics-display">
+                        <div class="metric">
+                            <div class="metric-label">الوقت</div>
+                            <div class="metric-value" id="timer">00:00</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Sample Rate</div>
+                            <div class="metric-value" style="font-size: 1.2rem;">48kHz</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">الحالة</div>
+                            <div class="status-indicator">
+                                <span class="status-dot" id="statusDot"></span>
+                                <span id="statusText">جاهز</span>
+                            </div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Peak Level</div>
+                            <div class="metric-value" id="peakLevel">-∞ dB</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ProfessionalAudioEngine {
+            constructor() {
+                this.mediaRecorder = null;
+                this.audioContext = null;
+                this.analyser = null;
+                this.audioChunks = [];
+                this.audioBlob = null;
+                this.audioUrl = null;
+                this.audioBuffer = null;
+                this.isRecording = false;
+                this.startTime = 0;
+                this.timerInterval = null;
+                this.animationFrame = null;
+                this.peakLevel = -Infinity;
+                
+                this.canvas = document.getElementById('visualizer');
+                this.canvasCtx = this.canvas.getContext('2d');
+                this.waveformCanvas = document.getElementById('waveform');
+                this.waveformCtx = this.waveformCanvas.getContext('2d');
+                
+                this.setupCanvas();
+                this.bindEvents();
+                this.drawIdleVisualizer();
+                this.drawIdleWaveform();
+            }
+
+            setupCanvas() {
+                const dpr = window.devicePixelRatio || 1;
+                
+                this.canvas.width = this.canvas.offsetWidth * dpr;
+                this.canvas.height = this.canvas.offsetHeight * dpr;
+                this.canvasCtx.scale(dpr, dpr);
+                
+                this.waveformCanvas.width = this.waveformCanvas.offsetWidth * dpr;
+                this.waveformCanvas.height = this.waveformCanvas.offsetHeight * dpr;
+                this.waveformCtx.scale(dpr, dpr);
+            }
+
+            bindEvents() {
+                document.getElementById('recordBtn').addEventListener('click', () => this.startRecording());
+                document.getElementById('stopBtn').addEventListener('click', () => this.stopRecording());
+                document.getElementById('playBtn').addEventListener('click', () => this.playRecording());
+                document.getElementById('downloadWavBtn').addEventListener('click', () => this.downloadWAV());
+                document.getElementById('downloadMp3Btn').addEventListener('click', () => this.downloadMP3());
+            }
+
+            async startRecording() {
+                try {
+                    // إعدادات للتسجيل من الميكسر - بدون معالجة
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            echoCancellation: false,        // لا تلغي الصدى
+                            noiseSuppression: false,        // لا تزيل الضوضاء
+                            autoGainControl: false,         // لا تضبط المستوى تلقائياً
+                            sampleRate: 48000,              // جودة استوديو
+                            channelCount: 2,                // ستيريو
+                            latency: 0                      // بدون تأخير
+                        }
+                    });
+
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                        sampleRate: 48000,
+                        latencyHint: 'playback'
+                    });
+                    
+                    const source = this.audioContext.createMediaStreamSource(stream);
+                    this.analyser = this.audioContext.createAnalyser();
+                    this.analyser.fftSize = 4096;
+                    this.analyser.smoothingTimeConstant = 0.7;
+                    source.connect(this.analyser);
+
+                    // تسجيل بأعلى جودة ممكنة
+                    this.mediaRecorder = new MediaRecorder(stream, {
+                        mimeType: 'audio/webm;codecs=opus',
+                        audioBitsPerSecond: 320000  // 320kbps
+                    });
+
+                    this.audioChunks = [];
+                    this.peakLevel = -Infinity;
+                    
+                    this.mediaRecorder.ondataavailable = (event) => {
+                        if (event.data.size > 0) {
+                            this.audioChunks.push(event.data);
+                        }
+                    };
+
+                    this.mediaRecorder.onstop = async () => {
+                        this.audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
+                        this.audioUrl = URL.createObjectURL(this.audioBlob);
+                        await this.processAudio();
+                        document.getElementById('playBtn').disabled = false;
+                        document.getElementById('downloadWavBtn').disabled = false;
+                        document.getElementById('downloadMp3Btn').disabled = false;
+                    };
+
+                    this.mediaRecorder.start(100);
+                    this.isRecording = true;
+                    this.startTime = Date.now();
+                    this.startTimer();
+                    this.visualizeSpectrum();
+                    this.updateUI(true);
+
+                } catch (error) {
+                    console.error('Error accessing audio:', error);
+                    alert('لا يمكن الوصول إلى المدخل الصوتي. تأكد من:\n1. توصيل الكابل من الميكسر\n2. منح الإذن للمتصفح\n3. اختيار المدخل الصحيح');
+                }
+            }
+
+            stopRecording() {
+                if (this.mediaRecorder && this.isRecording) {
+                    this.mediaRecorder.stop();
+                    this.mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                    this.isRecording = false;
+                    this.stopTimer();
+                    cancelAnimationFrame(this.animationFrame);
+                    this.updateUI(false);
+                    
+                    if (this.audioContext) {
+                        this.audioContext.close();
+                    }
+                }
+            }
+
+            visualizeSpectrum() {
+                if (!this.isRecording) return;
+
+                const bufferLength = this.analyser.frequencyBinCount;
+                const dataArray = new Uint8Array(bufferLength);
+                const timeData = new Uint8Array(this.analyser.fftSize);
+                
+                this.analyser.getByteFrequencyData(dataArray);
+                this.analyser.getByteTimeDomainData(timeData);
+
+                const width = this.canvas.offsetWidth;
+                const height = this.canvas.offsetHeight;
+
+                this.canvasCtx.fillStyle = '#141821';
+                this.canvasCtx.fillRect(0, 0, width, height);
+
+                // رسم محلل الطيف مع مقياس لوغاريتمي
+                const barCount = 128;
+                const barWidth = width / barCount;
+                
+                for (let i = 0; i < barCount; i++) {
+                    const index = Math.floor(Math.pow(i / barCount, 1.5) * bufferLength);
+                    const value = dataArray[index];
+                    const barHeight = (value / 255) * height * 0.9;
+                    const x = i * barWidth;
+
+                    // ألوان حسب التردد
+                    let color;
+                    if (i < barCount * 0.2) {
+                        color = '#ff2e5f'; // Bass
+                    } else if (i < barCount * 0.6) {
+                        color = '#00f0ff'; // Mid
+                    } else {
+                        color = '#ffd700'; // High
+                    }
+
+                    this.canvasCtx.fillStyle = color;
+                    this.canvasCtx.fillRect(x, height - barHeight, barWidth - 1, barHeight);
+
+                    // نقاط القمة
+                    if (value > 200) {
+                        this.canvasCtx.fillStyle = 'white';
+                        this.canvasCtx.fillRect(x, height - barHeight - 3, barWidth - 1, 2);
+                    }
+                }
+
+                // حساب مستوى الذروة
+                let maxSample = 0;
+                for (let i = 0; i < timeData.length; i++) {
+                    const normalized = Math.abs((timeData[i] - 128) / 128);
+                    if (normalized > maxSample) maxSample = normalized;
+                }
+                
+                const peakDb = maxSample > 0 ? 20 * Math.log10(maxSample) : -Infinity;
+                if (peakDb > this.peakLevel) {
+                    this.peakLevel = peakDb;
+                    document.getElementById('peakLevel').textContent = 
+                        peakDb === -Infinity ? '-∞ dB' : peakDb.toFixed(1) + ' dB';
+                }
+
+                // VU Meter
+                const average = dataArray.reduce((a, b) => a + b) / bufferLength;
+                const vuLevel = (average / 255) * 100;
+                document.getElementById('vuMeter').style.width = vuLevel + '%';
+
+                this.animationFrame = requestAnimationFrame(() => this.visualizeSpectrum());
+            }
+
+            drawIdleVisualizer() {
+                const width = this.canvas.offsetWidth;
+                const height = this.canvas.offsetHeight;
+                
+                this.canvasCtx.fillStyle = '#141821';
+                this.canvasCtx.fillRect(0, 0, width, height);
+                
+                const barCount = 128;
+                const barWidth = width / barCount;
+                
+                for (let i = 0; i < barCount; i++) {
+                    const randomHeight = Math.random() * 20 + 5;
+                    let color;
+                    if (i < barCount * 0.2) color = 'rgba(255, 46, 95, 0.2)';
+                    else if (i < barCount * 0.6) color = 'rgba(0, 240, 255, 0.2)';
+                    else color = 'rgba(255, 215, 0, 0.2)';
+                    
+                    this.canvasCtx.fillStyle = color;
+                    this.canvasCtx.fillRect(i * barWidth, height - randomHeight, barWidth - 1, randomHeight);
+                }
+            }
+
+            drawIdleWaveform() {
+                const width = this.waveformCanvas.offsetWidth;
+                const height = this.waveformCanvas.offsetHeight;
+                
+                this.waveformCtx.fillStyle = '#141821';
+                this.waveformCtx.fillRect(0, 0, width, height);
+                
+                this.waveformCtx.strokeStyle = 'rgba(0, 240, 255, 0.2)';
+                this.waveformCtx.lineWidth = 1;
+                this.waveformCtx.beginPath();
+                this.waveformCtx.moveTo(0, height / 2);
+                this.waveformCtx.lineTo(width, height / 2);
+                this.waveformCtx.stroke();
+            }
+
+            async processAudio() {
+                if (!this.audioBlob) return;
+
+                const arrayBuffer = await this.audioBlob.arrayBuffer();
+                const audioContext = new AudioContext();
+                this.audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+                
+                this.drawPreciseWaveform();
+                
+                const duration = this.audioBuffer.duration;
+                const minutes = Math.floor(duration / 60);
+                const seconds = Math.floor(duration % 60);
+                document.getElementById('waveformDuration').textContent = 
+                    `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                document.getElementById('waveformSamples').textContent = 
+                    `${(this.audioBuffer.length / 1000).toFixed(1)}k samples`;
+            }
+
+            drawPreciseWaveform() {
+                if (!this.audioBuffer) return;
+
+                const width = this.waveformCanvas.offsetWidth;
+                const height = this.waveformCanvas.offsetHeight;
+                
+                this.waveformCtx.fillStyle = '#141821';
+                this.waveformCtx.fillRect(0, 0, width, height);
+                
+                // خط المنتصف
+                this.waveformCtx.strokeStyle = 'rgba(139, 146, 168, 0.3)';
+                this.waveformCtx.lineWidth = 1;
+                this.waveformCtx.beginPath();
+                this.waveformCtx.moveTo(0, height / 2);
+                this.waveformCtx.lineTo(width, height / 2);
+                this.waveformCtx.stroke();
+                
+                // رسم الموجة الستيريو
+                const leftChannel = this.audioBuffer.getChannelData(0);
+                const rightChannel = this.audioBuffer.numberOfChannels > 1 ? 
+                    this.audioBuffer.getChannelData(1) : leftChannel;
+                
+                const step = Math.ceil(this.audioBuffer.length / width);
+                const amp = height / 2;
+                
+                // رسم القناة اليسرى (أعلى)
+                this.waveformCtx.fillStyle = 'rgba(0, 240, 255, 0.4)';
+                this.waveformCtx.beginPath();
+                for (let i = 0; i < width; i++) {
+                    let sum = 0;
+                    let count = 0;
+                    
+                    for (let j = 0; j < step; j++) {
+                        const index = (i * step) + j;
+                        if (index < leftChannel.length) {
+                            sum += leftChannel[index] * leftChannel[index];
+                            count++;
+                        }
+                    }
+                    
+                    const rms = Math.sqrt(sum / count);
+                    const y = amp / 2 - (rms * amp / 2);
+                    
+                    if (i === 0) {
+                        this.waveformCtx.moveTo(i, amp / 2);
+                    }
+                    this.waveformCtx.lineTo(i, y);
+                }
+                for (let i = width - 1; i >= 0; i--) {
+                    this.waveformCtx.lineTo(i, amp / 2);
+                }
+                this.waveformCtx.closePath();
+                this.waveformCtx.fill();
+                
+                // رسم القناة اليمنى (أسفل)
+                this.waveformCtx.fillStyle = 'rgba(255, 46, 95, 0.4)';
+                this.waveformCtx.beginPath();
+                for (let i = 0; i < width; i++) {
+                    let sum = 0;
+                    let count = 0;
+                    
+                    for (let j = 0; j < step; j++) {
+                        const index = (i * step) + j;
+                        if (index < rightChannel.length) {
+                            sum += rightChannel[index] * rightChannel[index];
+                            count++;
+                        }
+                    }
+                    
+                    const rms = Math.sqrt(sum / count);
+                    const y = amp / 2 + (rms * amp / 2);
+                    
+                    if (i === 0) {
+                        this.waveformCtx.moveTo(i, amp / 2);
+                    }
+                    this.waveformCtx.lineTo(i, y);
+                }
+                for (let i = width - 1; i >= 0; i--) {
+                    this.waveformCtx.lineTo(i, amp / 2);
+                }
+                this.waveformCtx.closePath();
+                this.waveformCtx.fill();
+                
+                // خطوط الذروة
+                this.waveformCtx.strokeStyle = '#00f0ff';
+                this.waveformCtx.lineWidth = 1.5;
+                this.waveformCtx.beginPath();
+                for (let i = 0; i < width; i++) {
+                    let max = 0;
+                    for (let j = 0; j < step; j++) {
+                        const index = (i * step) + j;
+                        if (index < leftChannel.length) {
+                            if (Math.abs(leftChannel[index]) > max) {
+                                max = Math.abs(leftChannel[index]);
+                            }
+                        }
+                    }
+                    const y = amp / 2 - (max * amp / 2);
+                    if (i === 0) this.waveformCtx.moveTo(i, y);
+                    else this.waveformCtx.lineTo(i, y);
+                }
+                this.waveformCtx.stroke();
+                
+                this.waveformCtx.strokeStyle = '#ff2e5f';
+                this.waveformCtx.beginPath();
+                for (let i = 0; i < width; i++) {
+                    let max = 0;
+                    for (let j = 0; j < step; j++) {
+                        const index = (i * step) + j;
+                        if (index < rightChannel.length) {
+                            if (Math.abs(rightChannel[index]) > max) {
+                                max = Math.abs(rightChannel[index]);
+                            }
+                        }
+                    }
+                    const y = amp / 2 + (max * amp / 2);
+                    if (i === 0) this.waveformCtx.moveTo(i, y);
+                    else this.waveformCtx.lineTo(i, y);
+                }
+                this.waveformCtx.stroke();
+            }
+
+            playRecording() {
+                if (this.audioUrl) {
+                    const audio = new Audio(this.audioUrl);
+                    audio.play();
+                }
+            }
+
+            async downloadWAV() {
+                if (!this.audioBuffer) return;
+
+                const wavBlob = this.audioBufferToWav(this.audioBuffer);
+                const url = URL.createObjectURL(wavBlob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `Recording_${new Date().getTime()}.wav`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            async downloadMP3() {
+                if (!this.audioBuffer) return;
+
+                document.getElementById('statusText').textContent = 'معالجة MP3...';
+                
+                const mp3Blob = await this.audioBufferToMp3(this.audioBuffer);
+                const url = URL.createObjectURL(mp3Blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `Recording_${new Date().getTime()}.mp3`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                document.getElementById('statusText').textContent = 'جاهز';
+            }
+
+            audioBufferToWav(buffer) {
+                const numberOfChannels = buffer.numberOfChannels;
+                const sampleRate = buffer.sampleRate;
+                const format = 1; // PCM
+                const bitDepth = 16;
+                
+                const bytesPerSample = bitDepth / 8;
+                const blockAlign = numberOfChannels * bytesPerSample;
+                
+                const data = new Float32Array(buffer.length * numberOfChannels);
+                
+                for (let channel = 0; channel < numberOfChannels; channel++) {
+                    const channelData = buffer.getChannelData(channel);
+                    for (let i = 0; i < buffer.length; i++) {
+                        data[i * numberOfChannels + channel] = channelData[i];
+                    }
+                }
+                
+                const dataLength = data.length * bytesPerSample;
+                const bufferLength = 44 + dataLength;
+                const arrayBuffer = new ArrayBuffer(bufferLength);
+                const view = new DataView(arrayBuffer);
+                
+                const writeString = (offset, string) => {
+                    for (let i = 0; i < string.length; i++) {
+                        view.setUint8(offset + i, string.charCodeAt(i));
+                    }
+                };
+                
+                writeString(0, 'RIFF');
+                view.setUint32(4, 36 + dataLength, true);
+                writeString(8, 'WAVE');
+                writeString(12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, format, true);
+                view.setUint16(22, numberOfChannels, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * blockAlign, true);
+                view.setUint16(32, blockAlign, true);
+                view.setUint16(34, bitDepth, true);
+                writeString(36, 'data');
+                view.setUint32(40, dataLength, true);
+                
+                let offset = 44;
+                for (let i = 0; i < data.length; i++) {
+                    const sample = Math.max(-1, Math.min(1, data[i]));
+                    view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+                    offset += 2;
+                }
+                
+                return new Blob([arrayBuffer], { type: 'audio/wav' });
+            }
+
+            async audioBufferToMp3(buffer) {
+                const channels = buffer.numberOfChannels;
+                const sampleRate = buffer.sampleRate;
+                const samples = buffer.length;
+
+                const mp3encoder = new lamejs.Mp3Encoder(channels, sampleRate, 320);
+                const mp3Data = [];
+
+                const leftChannel = buffer.getChannelData(0);
+                const rightChannel = channels > 1 ? buffer.getChannelData(1) : leftChannel;
+
+                const sampleBlockSize = 1152;
+                for (let i = 0; i < samples; i += sampleBlockSize) {
+                    const leftChunk = this.convertFloat32ToInt16(
+                        leftChannel.subarray(i, i + sampleBlockSize)
+                    );
+                    const rightChunk = this.convertFloat32ToInt16(
+                        rightChannel.subarray(i, i + sampleBlockSize)
+                    );
+                    const mp3buf = mp3encoder.encodeBuffer(leftChunk, rightChunk);
+                    if (mp3buf.length > 0) {
+                        mp3Data.push(mp3buf);
+                    }
+                }
+
+                const mp3buf = mp3encoder.flush();
+                if (mp3buf.length > 0) {
+                    mp3Data.push(mp3buf);
+                }
+
+                return new Blob(mp3Data, { type: 'audio/mp3' });
+            }
+
+            convertFloat32ToInt16(buffer) {
+                const l = buffer.length;
+                const buf = new Int16Array(l);
+                for (let i = 0; i < l; i++) {
+                    const s = Math.max(-1, Math.min(1, buffer[i]));
+                    buf[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+                }
+                return buf;
+            }
+
+            startTimer() {
+                this.timerInterval = setInterval(() => {
+                    const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
+                    const minutes = Math.floor(elapsed / 60);
+                    const seconds = elapsed % 60;
+                    document.getElementById('timer').textContent = 
+                        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                }, 1000);
+            }
+
+            stopTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                }
+            }
+
+            updateUI(recording) {
+                const recordBtn = document.getElementById('recordBtn');
+                const stopBtn = document.getElementById('stopBtn');
+                const statusDot = document.getElementById('statusDot');
+                const statusText = document.getElementById('statusText');
+
+                if (recording) {
+                    recordBtn.disabled = true;
+                    recordBtn.classList.add('recording');
+                    stopBtn.disabled = false;
+                    statusDot.classList.add('recording');
+                    statusText.textContent = 'تسجيل نشط';
+                } else {
+                    recordBtn.disabled = false;
+                    recordBtn.classList.remove('recording');
+                    stopBtn.disabled = true;
+                    statusDot.classList.remove('recording');
+                    statusText.textContent = 'جاهز';
+                    this.drawIdleVisualizer();
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            new ProfessionalAudioEngine();
+        });
+    </script>
+</body>
+</html>
